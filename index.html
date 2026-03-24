@@ -1,0 +1,1601 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="探索您的專案管理風格！透過15道專業題目，了解您屬於規劃者、協調者、控管者或推動者，獲得個人化的專案管理建議。">
+    <meta name="keywords" content="專案管理,測驗,管理風格,規劃者,協調者,控管者,推動者,PM,專案經理">
+    <meta name="author" content="專案管理光譜測驗">
+    <meta name="robots" content="index, follow">
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://yourusername.github.io/project-management-quiz/">
+    <meta property="og:title" content="專案管理光譜測驗 - 探索您的管理風格">
+    <meta property="og:description" content="透過15道專業題目，了解您的專案管理風格，獲得個人化建議。">
+    <meta property="og:image" content="https://yourusername.github.io/project-management-quiz/og-image.png">
+
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:url" content="https://yourusername.github.io/project-management-quiz/">
+    <meta property="twitter:title" content="專案管理光譜測驗 - 探索您的管理風格">
+    <meta property="twitter:description" content="透過15道專業題目，了解您的專案管理風格，獲得個人化建議。">
+    <meta property="twitter:image" content="https://yourusername.github.io/project-management-quiz/og-image.png">
+
+    <title>專案管理光譜測驗 - 探索您的管理風格</title>
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📊</text></svg>">
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft JhengHei', 'PingFang TC', 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+            overflow-x: hidden;
+        }
+
+        /* 載入動畫 */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.5s ease-out;
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top: 4px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            color: white;
+            margin-top: 20px;
+            font-size: 1.1rem;
+            text-align: center;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            margin-bottom: 15px;
+        }
+
+        .creator-info {
+            margin-top: 15px;
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 25px;
+            display: inline-block;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .creator-label {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.9rem;
+            font-weight: 300;
+        }
+
+        .creator-name {
+            color: white;
+            font-size: 1rem;
+            font-weight: 500;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        }
+
+        .quiz-container {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4CAF50, #8BC34A);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .question-container {
+            display: none;
+        }
+
+        .question-container.active {
+            display: block;
+        }
+
+        .question-number {
+            color: #667eea;
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .question-text {
+            font-size: 1.3rem;
+            margin-bottom: 25px;
+            line-height: 1.6;
+            color: #333;
+        }
+
+        .options {
+            list-style: none;
+        }
+
+        .option {
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .option:hover {
+            transform: translateX(5px);
+        }
+
+        .option input[type="radio"] {
+            display: none;
+        }
+
+        .option label {
+            display: block;
+            padding: 15px 20px;
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .option label:hover {
+            background: #e3f2fd;
+            border-color: #667eea;
+        }
+
+        .option input[type="radio"]:checked + label {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+            transform: scale(1.02);
+        }
+
+        .option input[type="radio"]:checked + label::after {
+            content: '✓';
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-weight: bold;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5a6fd8;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .results-container {
+            display: none;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .results-container.active {
+            display: block;
+        }
+
+        .results-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .results-header h2 {
+            color: #667eea;
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .score-summary {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .score-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            border-left: 5px solid;
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .score-card.planner {
+            border-left-color: #4CAF50;
+        }
+
+        .score-card.communicator {
+            border-left-color: #2196F3;
+        }
+
+        .score-card.controller {
+            border-left-color: #FF9800;
+        }
+
+        .score-card.driver {
+            border-left-color: #F44336;
+        }
+
+        .score-card h3 {
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            line-height: 1.2;
+            text-align: center;
+        }
+
+        .score-card .percentage {
+            color: #333;
+            font-size: 1.8rem;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .chart-container {
+            margin: 30px 0;
+            position: relative;
+            height: 400px;
+        }
+
+        .analysis-section {
+            margin-top: 30px;
+        }
+
+        .analysis-section h3 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+
+        .custom-analysis {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            border-left: 5px solid #667eea;
+        }
+
+        .analysis-text {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: #333;
+            text-align: justify;
+        }
+
+        .role-analysis {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 5px solid;
+        }
+
+        .role-analysis.planner {
+            border-left-color: #4CAF50;
+        }
+
+        .role-analysis.communicator {
+            border-left-color: #2196F3;
+        }
+
+        .role-analysis.controller {
+            border-left-color: #FF9800;
+        }
+
+        .role-analysis.driver {
+            border-left-color: #F44336;
+        }
+
+        .role-analysis h4 {
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .role-analysis .traits {
+            margin-bottom: 15px;
+        }
+
+        .role-analysis .traits strong {
+            color: #667eea;
+        }
+
+        .restart-btn {
+            text-align: center;
+            margin-top: 30px;
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        /* 頁面切換動畫 */
+        .page-transition {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.5s ease-in-out;
+        }
+
+        .page-transition.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* 改善按鈕樣式 */
+        .btn {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        /* 成功提示 */
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid #28a745;
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .quiz-container {
+                padding: 20px;
+            }
+            
+            .question-text {
+                font-size: 1.1rem;
+            }
+            
+            .score-summary {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+            }
+            
+            .score-card {
+                padding: 10px;
+                min-height: 100px;
+            }
+            
+            .score-card h3 {
+                font-size: 0.8rem;
+            }
+            
+            .score-card .percentage {
+                font-size: 1.4rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .score-summary {
+                grid-template-columns: 1fr;
+            }
+            
+            .statistics-summary {
+                grid-template-columns: 1fr;
+            }
+            
+            .summary-card {
+                padding: 10px;
+                min-height: 100px;
+            }
+            
+            .summary-card h3 {
+                font-size: 0.8rem;
+            }
+            
+            .summary-card .count {
+                font-size: 1.2rem;
+            }
+            
+            .summary-card .percentage {
+                font-size: 1.4rem;
+            }
+        }
+
+        /* 姓名輸入頁面樣式 */
+        .name-input-container {
+            display: block;
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .name-input-box h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.8rem;
+        }
+
+        .name-input-box p {
+            color: #666;
+            margin-bottom: 25px;
+            font-size: 1rem;
+        }
+
+        .name-input-box input {
+            width: 100%;
+            max-width: 300px;
+            padding: 15px 20px;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            font-size: 1rem;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .name-input-box input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .name-input-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        /* 統計結果頁面樣式 */
+        .statistics-container {
+            display: none;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .statistics-container.active {
+            display: block;
+        }
+
+        .statistics-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .statistics-header h2 {
+            color: #667eea;
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .statistics-header p {
+            color: #666;
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+        }
+
+        .statistics-summary {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .summary-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            border-left: 5px solid;
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .summary-card.planner {
+            border-left-color: #4CAF50;
+        }
+
+        .summary-card.communicator {
+            border-left-color: #2196F3;
+        }
+
+        .summary-card.controller {
+            border-left-color: #FF9800;
+        }
+
+        .summary-card.driver {
+            border-left-color: #F44336;
+        }
+
+        .summary-card h3 {
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            line-height: 1.2;
+            text-align: center;
+            color: #333;
+        }
+
+        .summary-card .count {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 3px;
+            text-align: center;
+        }
+
+        .summary-card .percentage {
+            color: #333;
+            font-size: 1.8rem;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .statistics-chart {
+            margin: 30px 0;
+            position: relative;
+            height: 400px;
+        }
+
+        .participants-list {
+            margin-top: 30px;
+        }
+
+        .participants-list h3 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+
+        .participant-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .participant-name {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .participant-scores {
+            display: flex;
+            gap: 15px;
+            font-size: 0.9rem;
+        }
+
+        .participant-score {
+            text-align: center;
+        }
+
+        .participant-score .role {
+            color: #666;
+            font-size: 0.8rem;
+        }
+
+        .participant-score .percentage {
+            font-weight: bold;
+            color: #667eea;
+        }
+    </style>
+</head>
+<body>
+    <!-- 載入動畫 -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div style="text-align: center;">
+            <div class="loading-spinner"></div>
+            <div class="loading-text">載入中...</div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <h1>專案管理光譜測驗</h1>
+            <p>探索您的專案管理風格，發現最適合的角色定位</p>
+            <div class="creator-info">
+                <span class="creator-label">Creator：</span>
+                <span class="creator-name">Myrna | 幕僚知多少</span>
+            </div>
+        </div>
+
+        <!-- 姓名輸入頁面 -->
+        <div class="name-input-container" id="nameInputContainer">
+            <div class="name-input-box">
+                <h2>請輸入您的姓名</h2>
+                <p>這將用於保存您的測驗結果，方便後續查看統計資料</p>
+                <input type="text" id="userName" placeholder="請輸入您的姓名" maxlength="20">
+                <div class="name-input-buttons">
+                    <button class="btn btn-primary" onclick="startQuiz()">開始測驗</button>
+                    <button class="btn btn-secondary" onclick="showStatistics()">查看統計結果</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="quiz-container" id="quizContainer">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+
+            <!-- 題目容器 -->
+            <div id="questionContainer">
+                <!-- 題目將由JavaScript動態生成 -->
+            </div>
+
+            <div class="navigation">
+                <button class="btn btn-secondary" id="prevBtn" onclick="previousQuestion()" disabled>上一題</button>
+                <button class="btn btn-primary" id="nextBtn" onclick="nextQuestion()">下一題</button>
+            </div>
+        </div>
+
+        <div class="results-container" id="resultsContainer">
+            <div class="results-header">
+                <h2>測驗結果</h2>
+                <p>您的專案管理光譜分析</p>
+            </div>
+
+            <div class="score-summary" id="scoreSummary">
+                <!-- 分數摘要將由JavaScript動態生成 -->
+            </div>
+
+            <div class="chart-container">
+                <canvas id="radarChart"></canvas>
+            </div>
+
+            <div class="analysis-section" id="analysisSection">
+                <!-- 分析內容將由JavaScript動態生成 -->
+            </div>
+
+            <div class="restart-btn">
+                <button class="btn btn-primary" onclick="restartQuiz()">重新測驗</button>
+                <button class="btn btn-secondary" onclick="showStatistics()">查看統計結果</button>
+                <button class="btn btn-secondary" onclick="exportResults()">匯出結果</button>
+            </div>
+        </div>
+
+        <!-- 統計結果頁面 -->
+        <div class="statistics-container" id="statisticsContainer">
+            <div class="statistics-header">
+                <h2>測驗結果統計</h2>
+                <p>所有測驗者的專案管理風格分佈</p>
+                <button class="btn btn-primary" onclick="backToQuiz()">返回測驗</button>
+            </div>
+            
+            <div class="statistics-content">
+                <div class="statistics-summary" id="statisticsSummary">
+                    <!-- 統計摘要將由JavaScript動態生成 -->
+                </div>
+                
+                <div class="statistics-chart">
+                    <canvas id="statisticsChart"></canvas>
+                </div>
+                
+                <div class="participants-list" id="participantsList">
+                    <!-- 參與者列表將由JavaScript動態生成 -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 測驗資料
+        const quizData = [
+            {
+                phase: "啟動階段",
+                question: "專案剛啟動時,你會最優先做什麼?",
+                options: [
+                    { text: "先把專案拆解成清楚的步驟與時程", role: "Planner" },
+                    { text: "約大家開會,確認需求與期望", role: "Communicator" },
+                    { text: "定義成功標準,並列出風險清單", role: "Controller" },
+                    { text: "直接分派任務,讓團隊馬上開始", role: "Driver" }
+                ]
+            },
+            {
+                phase: "啟動階段",
+                question: "專案有多個利害關係人,他們的需求不一致時,你會:",
+                options: [
+                    { text: "果斷決定先滿足最重要的一方", role: "Driver" },
+                    { text: "與各方討論,找到共識", role: "Communicator" },
+                    { text: "分析不同需求對成本/時程的影響", role: "Controller" },
+                    { text: "調整計畫,設計能兼顧的方案", role: "Planner" }
+                ]
+            },
+            {
+                phase: "啟動階段",
+                question: "公司臨時要求新增專案內容,你的第一反應是:",
+                options: [
+                    { text: "找相關部門談判資源與可行性", role: "Communicator" },
+                    { text: "檢查是否會導致超支或延誤", role: "Controller" },
+                    { text: "直接把任務加入現有專案,並加速推進", role: "Driver" },
+                    { text: "重新規劃專案路徑與時程", role: "Planner" }
+                ]
+            },
+            {
+                phase: "啟動階段",
+                question: "如果專案範疇不明確,你會:",
+                options: [
+                    { text: "先寫初步計劃書,整理清楚任務", role: "Planner" },
+                    { text: "主動聯繫需求方,反覆確認", role: "Communicator" },
+                    { text: "設定最小可交付範圍,降低不確定性", role: "Controller" },
+                    { text: "先推進執行,邊做邊修正", role: "Driver" }
+                ]
+            },
+            {
+                phase: "規劃階段",
+                question: "團隊在討論專案時意見很多,你會:",
+                options: [
+                    { text: "用流程圖幫大家整理出完整規劃", role: "Planner" },
+                    { text: "積極傾聽並歸納共通需求", role: "Communicator" },
+                    { text: "請大家直接選一個方向,快速定案", role: "Driver" },
+                    { text: "把每個方案的風險/成本列出比較", role: "Controller" }
+                ]
+            },
+            {
+                phase: "規劃階段",
+                question: "專案進度安排上,你最傾向:",
+                options: [
+                    { text: "加上預算、資源限制,避免過度樂觀", role: "Controller" },
+                    { text: "做詳細甘特圖或工作細目結構(WBS)", role: "Planner" },
+                    { text: "先定大方向,邊走邊補細節", role: "Driver" },
+                    { text: "和團隊一起列表討論,確保大家認同", role: "Communicator" }
+                ]
+            },
+            {
+                phase: "規劃階段",
+                question: "當專案需要跨部門合作時,你會:",
+                options: [
+                    { text: "列出明確責任分工", role: "Planner" },
+                    { text: "安排溝通會議,讓大家表達期待", role: "Communicator" },
+                    { text: "設定追蹤指標,確保進度透明", role: "Controller" },
+                    { text: "直接分派任務,要求時間內完成", role: "Driver" }
+                ]
+            },
+            {
+                phase: "規劃階段",
+                question: "專案進入規劃尾聲時,你最關注的是:",
+                options: [
+                    { text: "什麼時候可以開始執行", role: "Driver" },
+                    { text: "是否有備案以防突發狀況", role: "Controller" },
+                    { text: "所有人是否理解並同意規劃", role: "Communicator" },
+                    { text: "所有任務是否完整覆蓋", role: "Planner" }
+                ]
+            },
+            {
+                phase: "執行階段",
+                question: "若團隊成員進度落後,你會:",
+                options: [
+                    { text: "幫他重新拆解任務", role: "Planner" },
+                    { text: "與他對話,了解卡住原因", role: "Communicator" },
+                    { text: "評估延誤對整體時程的影響", role: "Controller" },
+                    { text: "要求他加快速度,補上進度", role: "Driver" }
+                ]
+            },
+            {
+                phase: "執行階段",
+                question: "專案過程中出現重大問題,你的第一反應是:",
+                options: [
+                    { text: "先檢查影響範圍與風險等級", role: "Controller" },
+                    { text: "立即召集會議,聽取各方意見", role: "Communicator" },
+                    { text: "找方法調整計畫,避免全盤影響", role: "Planner" },
+                    { text: "馬上行動解決,避免浪費時間", role: "Driver" }
+                ]
+            },
+            {
+                phase: "執行階段",
+                question: "有人建議嘗試一種高風險的新方法,你會:",
+                options: [
+                    { text: "鼓勵嘗試,先做再看效果", role: "Driver" },
+                    { text: "和團隊討論接受度", role: "Communicator" },
+                    { text: "分析失敗時的成本與後果", role: "Controller" },
+                    { text: "把方法納入專案規劃試算", role: "Planner" }
+                ]
+            },
+            {
+                phase: "收尾階段",
+                question: "專案即將收尾,你最在意:",
+                options: [
+                    { text: "成果是否符合當初計劃", role: "Planner" },
+                    { text: "客戶或需求方是否滿意", role: "Communicator" },
+                    { text: "是否符合預算與品質規範", role: "Controller" },
+                    { text: "專案是否如期完成", role: "Driver" }
+                ]
+            },
+            {
+                phase: "收尾階段",
+                question: "如果專案快完成時發現有缺陷,你會:",
+                options: [
+                    { text: "與需求方討論是否接受瑕疵", role: "Communicator" },
+                    { text: "修改流程,延後交付也要補強", role: "Planner" },
+                    { text: "若不影響大局,直接交付", role: "Driver" },
+                    { text: "堅持修正,確保符合標準", role: "Controller" }
+                ]
+            },
+            {
+                phase: "收尾階段",
+                question: "專案結束後,你最可能做的是:",
+                options: [
+                    { text: "立即準備下一個專案", role: "Driver" },
+                    { text: "寫完整報告,總結成本與成果", role: "Controller" },
+                    { text: "與團隊開檢討會議,蒐集回饋", role: "Communicator" },
+                    { text: "回顧專案流程,改善規劃方法", role: "Planner" }
+                ]
+            },
+            {
+                phase: "收尾階段",
+                question: "回顧過去,你覺得專案成功的關鍵是:",
+                options: [
+                    { text: "有完整規劃與步驟", role: "Planner" },
+                    { text: "團隊溝通與合作良好", role: "Communicator" },
+                    { text: "成本/風險被控制住", role: "Controller" },
+                    { text: "有人帶頭推動、確保交付", role: "Driver" }
+                ]
+            }
+        ];
+
+        // 角色分析資料
+        const roleAnalysis = {
+            Planner: {
+                name: "規劃者 (Planner)",
+                color: "#4CAF50",
+                traits: "擅長架構專案，重視完整性與清晰步驟，對工作細目結構(WBS)、甘特圖等工具駕輕就熟。",
+                value: "確保專案方向正確、細節周全，降低模糊性。",
+                blindspot: "可能過度追求完美，導致推進速度放慢。",
+                suggestion: "學會在「完整性」與「效率」之間取得平衡，適時放手讓團隊推動。"
+            },
+            Communicator: {
+                name: "協調者 (Communicator)",
+                color: "#2196F3",
+                traits: "強調人際互動與共識，能橋接不同利害關係人。",
+                value: "推動合作氛圍，避免衝突，確保資訊透明流動。",
+                blindspot: "有時過於照顧各方意見，延誤決策。",
+                suggestion: "在需要果斷時，結合 Driver 的決策力，避免「會議過度」。"
+            },
+            Controller: {
+                name: "控管者 (Controller)",
+                color: "#FF9800",
+                traits: "細心謹慎，重視風險與品質，確保專案成果穩定交付。",
+                value: "建立預算、進度、風險控制機制，是專案守門員。",
+                blindspot: "可能顯得保守，對創新與彈性接受度低。",
+                suggestion: "適度吸收 Planner 的結構力與 Communicator 的柔性協調，讓專案更靈活。"
+            },
+            Driver: {
+                name: "推動者 (Driver)",
+                color: "#F44336",
+                traits: "果斷直接，行動力強，確保專案能落地推進。",
+                value: "在專案卡關時，能立刻拍板定案，避免停滯。",
+                blindspot: "容易忽略細節，過度壓縮團隊，造成疲乏。",
+                suggestion: "結合 Controller 的風險意識與 Planner 的架構性，避免「只衝不守」。"
+            }
+        };
+
+        // 測驗狀態
+        let currentQuestion = 0;
+        let answers = [];
+        let scores = { Planner: 0, Communicator: 0, Controller: 0, Driver: 0 };
+        let currentUserName = '';
+
+        // 初始化測驗
+        function initQuiz() {
+            currentQuestion = 0;
+            answers = [];
+            scores = { Planner: 0, Communicator: 0, Controller: 0, Driver: 0 };
+            showQuestion();
+            updateProgress();
+        }
+
+        // 顯示題目
+        function showQuestion() {
+            const question = quizData[currentQuestion];
+            const container = document.getElementById('questionContainer');
+            
+            container.innerHTML = `
+                <div class="question-container active">
+                    <div class="question-number">第 ${currentQuestion + 1} 題 (${question.phase})</div>
+                    <div class="question-text">${question.question}</div>
+                    <ul class="options">
+                        ${question.options.map((option, index) => `
+                            <li class="option">
+                                <input type="radio" name="answer" id="option${index}" value="${option.role}" onchange="selectAnswer('${option.role}')">
+                                <label for="option${index}">${String.fromCharCode(65 + index)}. ${option.text}</label>
+                            </li>
+                        `).join('')}
+                    </ul>
+                </div>
+            `;
+
+            // 更新按鈕狀態
+            document.getElementById('prevBtn').disabled = currentQuestion === 0;
+            document.getElementById('nextBtn').textContent = currentQuestion === quizData.length - 1 ? '完成測驗' : '下一題';
+        }
+
+        // 選擇答案
+        function selectAnswer(role) {
+            answers[currentQuestion] = role;
+            document.getElementById('nextBtn').disabled = false;
+        }
+
+        // 下一題
+        function nextQuestion() {
+            if (currentQuestion < quizData.length - 1) {
+                currentQuestion++;
+                showQuestion();
+                updateProgress();
+            } else {
+                finishQuiz();
+            }
+        }
+
+        // 上一題
+        function previousQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                showQuestion();
+                updateProgress();
+            }
+        }
+
+        // 更新進度條
+        function updateProgress() {
+            const progress = ((currentQuestion + 1) / quizData.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+
+        // 完成測驗
+        function finishQuiz() {
+            // 計算分數
+            answers.forEach(answer => {
+                if (answer) {
+                    scores[answer] += 5;
+                }
+            });
+
+            // 顯示結果
+            showResults();
+        }
+
+        // 顯示結果
+        function showResults() {
+            document.getElementById('quizContainer').style.display = 'none';
+            document.getElementById('resultsContainer').classList.add('active');
+
+            // 計算百分比
+            const total = Object.values(scores).reduce((sum, score) => sum + score, 0);
+            const percentages = {};
+            Object.keys(scores).forEach(role => {
+                percentages[role] = total > 0 ? ((scores[role] / total) * 100).toFixed(1) : 0;
+            });
+
+            // 顯示分數摘要
+            const scoreSummary = document.getElementById('scoreSummary');
+            scoreSummary.innerHTML = Object.keys(scores).map(role => `
+                <div class="score-card ${role.toLowerCase()}">
+                    <h3>${roleAnalysis[role].name.split(' (')[0]}<br>(${roleAnalysis[role].name.split(' (')[1].replace(')', '')})</h3>
+                    <div class="percentage">${percentages[role]}%</div>
+                </div>
+            `).join('');
+
+            // 創建雷達圖
+            createRadarChart(percentages);
+
+            // 顯示分析
+            showAnalysis(percentages);
+        }
+
+        // 創建雷達圖
+        function createRadarChart(percentages) {
+            const ctx = document.getElementById('radarChart').getContext('2d');
+            
+            // 銷毀之前的圖表實例（如果存在）
+            if (window.radarChartInstance) {
+                window.radarChartInstance.destroy();
+            }
+            
+            window.radarChartInstance = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['規劃者', '協調者', '控管者', '推動者'],
+                    datasets: [{
+                        label: '您的分數',
+                        data: [
+                            parseFloat(percentages.Planner),
+                            parseFloat(percentages.Communicator),
+                            parseFloat(percentages.Controller),
+                            parseFloat(percentages.Driver)
+                        ],
+                        backgroundColor: 'rgba(102, 126, 234, 0.2)',
+                        borderColor: 'rgba(102, 126, 234, 1)',
+                        borderWidth: 2,
+                        pointBackgroundColor: 'rgba(102, 126, 234, 1)',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: 'rgba(102, 126, 234, 1)'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: {
+                                stepSize: 20
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        }
+
+        // 顯示分析
+        function showAnalysis(percentages) {
+            const analysisSection = document.getElementById('analysisSection');
+            
+            // 將分數轉換為數值並排序
+            const sortedRoles = Object.keys(percentages)
+                .map(role => ({
+                    role: role,
+                    percentage: parseFloat(percentages[role]),
+                    name: roleAnalysis[role].name
+                }))
+                .sort((a, b) => b.percentage - a.percentage);
+
+            const primary = sortedRoles[0];
+            const secondary = sortedRoles[1];
+            const tertiary = sortedRoles[2];
+            const lowest = sortedRoles[3];
+
+            // 生成客制化分析文字
+            const analysisText = generateCustomAnalysis(primary, secondary, tertiary, lowest);
+
+            analysisSection.innerHTML = `
+                <h3>您的專案管理風格分析</h3>
+                <div class="custom-analysis">
+                    <div class="analysis-text">
+                        ${analysisText}
+                    </div>
+                </div>
+                
+                <h3>各角色詳細分析</h3>
+                ${Object.keys(roleAnalysis).map(role => `
+                    <div class="role-analysis ${role.toLowerCase()}">
+                        <h4>${roleAnalysis[role].name} (${percentages[role]}%)</h4>
+                        <div class="traits">
+                            <strong>主導特質：</strong>${roleAnalysis[role].traits}
+                        </div>
+                        <div class="traits">
+                            <strong>價值貢獻：</strong>${roleAnalysis[role].value}
+                        </div>
+                        <div class="traits">
+                            <strong>潛在盲點：</strong>${roleAnalysis[role].blindspot}
+                        </div>
+                        <div class="traits">
+                            <strong>建議做法：</strong>${roleAnalysis[role].suggestion}
+                        </div>
+                    </div>
+                `).join('')}
+            `;
+        }
+
+        // 生成客制化分析文字
+        function generateCustomAnalysis(primary, secondary, tertiary, lowest) {
+            const roleNames = {
+                'Planner': '規劃導向',
+                'Communicator': '協調導向', 
+                'Controller': '控管導向',
+                'Driver': '推動導向'
+            };
+
+            const roleDescriptions = {
+                'Planner': '能將複雜的專案轉化為清晰的路線圖，這讓團隊在執行時有明確依據',
+                'Communicator': '具備良好的人際溝通與共識建立能力，是專案早期階段很重要的推手',
+                'Controller': '重視風險掌控與品質管理，確保專案穩定推進',
+                'Driver': '具備快速決策與行動力，能有效推動專案進度'
+            };
+
+            const roleWeaknesses = {
+                'Planner': '結構規劃能力',
+                'Communicator': '溝通協調能力',
+                'Controller': '風險控制意識',
+                'Driver': '行動決斷力'
+            };
+
+            // 重新分析所有角色，找出真正的最高分、次高分和最低分
+            const allRoles = [primary, secondary, tertiary, lowest];
+            const maxPercentage = Math.max(...allRoles.map(r => r.percentage));
+            const minPercentage = Math.min(...allRoles.map(r => r.percentage));
+            
+            const highestRoles = allRoles.filter(r => r.percentage === maxPercentage);
+            const lowestRoles = allRoles.filter(r => r.percentage === minPercentage);
+            
+            // 找出次高分（排除最高分後的最大值）
+            const nonHighestRoles = allRoles.filter(r => r.percentage < maxPercentage);
+            const secondMaxPercentage = nonHighestRoles.length > 0 ? Math.max(...nonHighestRoles.map(r => r.percentage)) : 0;
+            const secondHighestRoles = nonHighestRoles.filter(r => r.percentage === secondMaxPercentage);
+
+            let analysis = '';
+
+            // 處理最高分角色
+            if (highestRoles.length === 1) {
+                const highestRole = highestRoles[0];
+                analysis += `你的光譜分布顯示，你是一位偏向「${roleNames[highestRole.role]}」的專案管理者（${highestRole.name} ${highestRole.percentage}%）。你最大的強項在於${roleDescriptions[highestRole.role]}。`;
+            } else {
+                const highestRoleNames = highestRoles.map(r => `「${roleNames[r.role]}」（${r.name} ${r.percentage}%）`).join('與');
+                const highestDescriptions = highestRoles.map(r => roleDescriptions[r.role]).join('，');
+                analysis += `你的光譜分布顯示，你是一位偏向${highestRoleNames}的專案管理者。你最大的強項在於${highestDescriptions}。`;
+            }
+
+            // 處理次高分角色（只有在不是所有角色都同分時才顯示）
+            if (secondHighestRoles.length > 0 && secondMaxPercentage > 0 && secondMaxPercentage < maxPercentage) {
+                if (secondHighestRoles.length === 1) {
+                    const secondRole = secondHighestRoles[0];
+                    analysis += `你的次高角色是「${roleNames[secondRole.role]}」（${secondRole.name} ${secondRole.percentage}%），代表你同時具備${roleDescriptions[secondRole.role]}。`;
+                } else {
+                    const secondRoleNames = secondHighestRoles.map(r => `「${roleNames[r.role]}」（${r.name} ${r.percentage}%）`).join('與');
+                    const secondDescriptions = secondHighestRoles.map(r => roleDescriptions[r.role]).join('，');
+                    analysis += `你的次高角色是${secondRoleNames}，代表你同時具備${secondDescriptions}。`;
+                }
+            }
+
+            // 處理最低分角色
+            if (lowestRoles.length === 1) {
+                const lowestRole = lowestRoles[0];
+                analysis += `相對來說，「${roleNames[lowestRole.role]}」（${lowestRole.name} ${lowestRole.percentage}%）比例較低，顯示你在${roleWeaknesses[lowestRole.role]}上的著力較弱。`;
+                analysis += `未來若能加強 ${lowestRole.name} 的${roleWeaknesses[lowestRole.role]}，將使你的專案管理更全面。`;
+            } else {
+                const lowestRoleNames = lowestRoles.map(r => `「${roleNames[r.role]}」（${r.name} ${r.percentage}%）`).join('與');
+                const lowestWeaknesses = lowestRoles.map(r => roleWeaknesses[r.role]).join('與');
+                analysis += `相對來說，${lowestRoleNames}比例較低，顯示你在${lowestWeaknesses}上的著力較弱。`;
+                analysis += `未來若能加強這些領域的能力，將使你的專案管理更全面。`;
+            }
+
+            return analysis;
+        }
+
+        // 重新開始測驗
+        function restartQuiz() {
+            // 銷毀之前的圖表實例
+            if (window.radarChartInstance) {
+                window.radarChartInstance.destroy();
+                window.radarChartInstance = null;
+            }
+            
+            // 隱藏結果容器，顯示測驗容器
+            document.getElementById('resultsContainer').classList.remove('active');
+            document.getElementById('quizContainer').style.display = 'block';
+            
+            // 重新初始化測驗（這會清除所有舊資料）
+            initQuiz();
+        }
+
+        // 開始測驗
+        function startQuiz() {
+            const userName = document.getElementById('userName').value.trim();
+            if (!userName) {
+                alert('請輸入您的姓名');
+                return;
+            }
+            
+            currentUserName = userName;
+            document.getElementById('nameInputContainer').style.display = 'none';
+            document.getElementById('quizContainer').style.display = 'block';
+            initQuiz();
+        }
+
+        // 顯示統計結果
+        function showStatistics() {
+            // 隱藏其他頁面
+            document.getElementById('nameInputContainer').style.display = 'none';
+            document.getElementById('quizContainer').style.display = 'none';
+            document.getElementById('resultsContainer').classList.remove('active');
+            
+            // 顯示統計頁面
+            document.getElementById('statisticsContainer').classList.add('active');
+            
+            // 載入並顯示統計資料
+            loadStatistics();
+        }
+
+        // 返回測驗
+        function backToQuiz() {
+            document.getElementById('statisticsContainer').classList.remove('active');
+            document.getElementById('nameInputContainer').style.display = 'block';
+        }
+
+        // 儲存測驗結果
+        function saveQuizResult(userName, scores, percentages) {
+            const result = {
+                name: userName,
+                scores: scores,
+                percentages: percentages,
+                timestamp: new Date().toISOString(),
+                primaryRole: Object.keys(percentages).reduce((a, b) => 
+                    parseFloat(percentages[a]) > parseFloat(percentages[b]) ? a : b
+                )
+            };
+            
+            // 從本地儲存載入現有資料
+            let allResults = JSON.parse(localStorage.getItem('quizResults') || '[]');
+            
+            // 檢查是否已存在同名結果，如果存在則更新
+            const existingIndex = allResults.findIndex(r => r.name === userName);
+            if (existingIndex >= 0) {
+                allResults[existingIndex] = result;
+            } else {
+                allResults.push(result);
+            }
+            
+            // 儲存到本地儲存
+            localStorage.setItem('quizResults', JSON.stringify(allResults));
+        }
+
+        // 載入統計資料
+        function loadStatistics() {
+            const allResults = JSON.parse(localStorage.getItem('quizResults') || '[]');
+            
+            if (allResults.length === 0) {
+                document.getElementById('statisticsSummary').innerHTML = 
+                    '<div style="text-align: center; color: #666; padding: 40px;">尚無測驗結果資料</div>';
+                document.getElementById('participantsList').innerHTML = '';
+                return;
+            }
+            
+            // 計算統計資料（基於所有結果）
+            const roleCounts = { Planner: 0, Communicator: 0, Controller: 0, Driver: 0 };
+            allResults.forEach(result => {
+                roleCounts[result.primaryRole]++;
+            });
+            
+            const totalParticipants = allResults.length;
+            
+            // 顯示統計摘要（基於所有結果）
+            document.getElementById('statisticsSummary').innerHTML = Object.keys(roleCounts).map(role => `
+                <div class="summary-card ${role.toLowerCase()}">
+                    <h3>${roleAnalysis[role].name}</h3>
+                    <div class="count">${roleCounts[role]}</div>
+                    <div class="percentage">${((roleCounts[role] / totalParticipants) * 100).toFixed(1)}%</div>
+                </div>
+            `).join('');
+            
+            // 按時間戳排序，取最近10個結果顯示
+            const sortedResults = allResults.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+            const recentResults = sortedResults.slice(0, 10);
+            
+            // 顯示參與者列表（只顯示最近10人）
+            document.getElementById('participantsList').innerHTML = `
+                <h3>最近測驗結果 (顯示最近10人，共 ${totalParticipants} 人參與)</h3>
+                ${recentResults.map(result => `
+                    <div class="participant-item">
+                        <div class="participant-name">${result.name}</div>
+                        <div class="participant-scores">
+                            <div class="participant-score">
+                                <div class="role">規劃者</div>
+                                <div class="percentage">${result.percentages.Planner}%</div>
+                            </div>
+                            <div class="participant-score">
+                                <div class="role">協調者</div>
+                                <div class="percentage">${result.percentages.Communicator}%</div>
+                            </div>
+                            <div class="participant-score">
+                                <div class="role">控管者</div>
+                                <div class="percentage">${result.percentages.Controller}%</div>
+                            </div>
+                            <div class="participant-score">
+                                <div class="role">推動者</div>
+                                <div class="percentage">${result.percentages.Driver}%</div>
+                            </div>
+                        </div>
+                    </div>
+                `).join('')}
+            `;
+            
+            // 創建統計圖表（基於所有結果）
+            createStatisticsChart(roleCounts, totalParticipants);
+        }
+
+        // 創建統計圖表
+        function createStatisticsChart(roleCounts, totalParticipants) {
+            const ctx = document.getElementById('statisticsChart').getContext('2d');
+            
+            // 銷毀之前的圖表實例
+            if (window.statisticsChartInstance) {
+                window.statisticsChartInstance.destroy();
+            }
+            
+            window.statisticsChartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['規劃者', '協調者', '控管者', '推動者'],
+                    datasets: [{
+                        data: [
+                            roleCounts.Planner,
+                            roleCounts.Communicator,
+                            roleCounts.Controller,
+                            roleCounts.Driver
+                        ],
+                        backgroundColor: [
+                            '#4CAF50',
+                            '#2196F3',
+                            '#FF9800',
+                            '#F44336'
+                        ],
+                        borderWidth: 2,
+                        borderColor: '#fff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 20,
+                                usePointStyle: true
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const percentage = ((context.parsed / totalParticipants) * 100).toFixed(1);
+                                    return `${context.label}: ${context.parsed}人 (${percentage}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // 修改完成測驗函數，加入儲存功能
+        function finishQuiz() {
+            // 計算分數
+            answers.forEach(answer => {
+                if (answer) {
+                    scores[answer] += 5;
+                }
+            });
+
+            // 計算百分比
+            const total = Object.values(scores).reduce((sum, score) => sum + score, 0);
+            const percentages = {};
+            Object.keys(scores).forEach(role => {
+                percentages[role] = total > 0 ? ((scores[role] / total) * 100).toFixed(1) : 0;
+            });
+
+            // 儲存結果供匯出使用
+            window.lastQuizScores = scores;
+            window.lastQuizPercentages = percentages;
+
+            // 儲存測驗結果
+            saveQuizResult(currentUserName, scores, percentages);
+
+            // 顯示結果
+            showResults();
+        }
+
+        // 修改重新測驗函數
+        function restartQuiz() {
+            // 銷毀之前的圖表實例
+            if (window.radarChartInstance) {
+                window.radarChartInstance.destroy();
+                window.radarChartInstance = null;
+            }
+            
+            // 隱藏結果容器，顯示測驗容器
+            document.getElementById('resultsContainer').classList.remove('active');
+            document.getElementById('quizContainer').style.display = 'block';
+            
+            // 重新初始化測驗（這會清除所有舊資料）
+            initQuiz();
+        }
+
+        // 隱藏載入動畫
+        function hideLoading() {
+            const loadingOverlay = document.getElementById('loadingOverlay');
+            loadingOverlay.style.opacity = '0';
+            setTimeout(() => {
+                loadingOverlay.style.display = 'none';
+            }, 500);
+        }
+
+        // 匯出結果功能
+        function exportResults() {
+            const userName = currentUserName;
+            const scores = window.lastQuizScores || { Planner: 0, Communicator: 0, Controller: 0, Driver: 0 };
+            const percentages = window.lastQuizPercentages || { Planner: 0, Communicator: 0, Controller: 0, Driver: 0 };
+            const analysis = document.querySelector('.analysis-text')?.textContent || '無分析資料';
+            
+            const exportData = {
+                姓名: userName,
+                測驗時間: new Date().toLocaleString('zh-TW'),
+                分數: {
+                    規劃者: scores.Planner,
+                    協調者: scores.Communicator,
+                    控管者: scores.Controller,
+                    推動者: scores.Driver
+                },
+                百分比: {
+                    規劃者: percentages.Planner + '%',
+                    協調者: percentages.Communicator + '%',
+                    控管者: percentages.Controller + '%',
+                    推動者: percentages.Driver + '%'
+                },
+                分析結果: analysis
+            };
+
+            // 建立文字格式的結果
+            let textContent = `專案管理光譜測驗結果\n`;
+            textContent += `姓名：${userName}\n`;
+            textContent += `測驗時間：${new Date().toLocaleString('zh-TW')}\n\n`;
+            textContent += `分數結果：\n`;
+            textContent += `規劃者：${scores.Planner}分 (${percentages.Planner}%)\n`;
+            textContent += `協調者：${scores.Communicator}分 (${percentages.Communicator}%)\n`;
+            textContent += `控管者：${scores.Controller}分 (${percentages.Controller}%)\n`;
+            textContent += `推動者：${scores.Driver}分 (${percentages.Driver}%)\n\n`;
+            textContent += `分析結果：\n${analysis}\n\n`;
+            textContent += `---\n`;
+            textContent += `測驗網址：${window.location.href}`;
+
+            // 下載檔案
+            const blob = new Blob([textContent], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `專案管理光譜測驗結果_${userName}_${new Date().toISOString().split('T')[0]}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // 改善錯誤處理
+        function showError(message) {
+            alert('錯誤：' + message + '\n請重新整理頁面後再試。');
+        }
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 模擬載入時間
+            setTimeout(() => {
+                hideLoading();
+            }, 1000);
+            
+            // 預設顯示姓名輸入頁面
+            document.getElementById('nameInputContainer').style.display = 'block';
+            document.getElementById('quizContainer').style.display = 'none';
+        });
+    </script>
+</body>
+</html>
